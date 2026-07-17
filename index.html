@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>启程 · 第一步</title>
+    <style>
+        body {
+            font-family: system-ui;
+            background: #f0ebe5;
+            text-align: center;
+            padding: 2rem;
+        }
+        button {
+            background: #2c5f5f;
+            color: white;
+            border: none;
+            font-size: 1.5rem;
+            padding: 0.8rem 1.5rem;
+            border-radius: 60px;
+            cursor: pointer;
+        }
+        .card {
+            background: white;
+            border-radius: 32px;
+            padding: 2rem;
+            margin: 2rem auto;
+            max-width: 300px;
+            font-size: 1.4rem;
+        }
+        #forgiveBtn {
+         background-color: #9e7b5c;  
+       }
+        #completeBtn {
+         background-color: #2c5f5f;
+       }
+
+       input[type="text"] {
+    font-size: 1rem;
+    padding: 0.5rem;
+    border-radius: 20px;
+    border: 1px solid #ccc;
+    font-family: system-ui;
+}
+input[type="checkbox"] {
+    transform: scale(1.2);
+    margin-left: 0.5rem;
+}
+
+
+    </style>
+</head>
+<body>
+    <h1>🌱 启程板</h1>
+
+    <!--切换按钮-->
+    <div style="display:flex;gap:1px;justify-content: center;margin:1px 0;">
+      <button id="tabActionBtn" style="background-color: #2c5f5f;">微行动</button>
+     <button id="tabThreeBtn" style="background-color: #9e7b5c;">每日三件事</button>
+    </div>
+
+     
+    <div id="actionModule" style="display:block;">
+    <div class="card" id="actionCard">点击下方按钮</div>
+    <button id="actionBtn">🎲我该做什么呢？</button>
+    <p>今日已完成微行动:<span id="countDisplay">0</span></p>
+    <button id="completeBtn">✅ 我做完了</button>
+    <button id="forgiveBtn">🌸 原谅自己</button>
+    </div>
+
+     
+    <div id="threeThingsModule" style="display: none;">
+        <div class="card">
+         <div style="margin-bottom: 1rem;">
+         <input type="text" id="thing1" placeholder="第一件事" style="width: 80%;padding: 0.5rem;margin-bottom: 0.5rem;">
+         <input type="checkbox" id="check1">已完成
+         </div>
+
+           <div style="margin-bottom: 1rem;">
+         <input type="text" id="thing2" placeholder="第二件事" style="width: 80%;padding: 0.5rem;margin-bottom: 0.5rem;">
+         <input type="checkbox" id="check2">已完成
+         </div>
+
+           <div style="margin-bottom: 1rem;">
+         <input type="text" id="thing3" placeholder="第三件事" style="width: 80%;padding: 0.5rem;margin-bottom: 0.5rem;">
+         <input type="checkbox" id="check3">已完成
+         </div>
+
+         <button id="saveThreeThingsBtn">💾 保存三件事</button>
+        <button id="forgiveThreeBtn">🌸 原谅自己（今天不做了）</button>
+        </div>
+
+        <p style="color: #5e4b3a; font-size: 0.8rem;">每天自动重置，随时可以修改。</p>
+
+    </div>
+
+   
+
+
+    <script>
+    
+        //每日刷新
+        function getTodayDate(){
+            const today=new Date();
+            const year=today.getFullYear();
+            const month=String(today.getMonth()+1).padStart(2,'0');
+            const day=String(today.getDate()).padStart(2,'0');
+            return `${year}-${month}-${day}`;
+        }
+
+
+          //微行动模块
+           const actions = [
+            "拉伸10秒", 
+            "喝一口水",
+             "闭眼深呼吸3次",
+            "关闭手机冥想一分钟", 
+            "对自己说：没关系",
+            "眺望远方25S"
+        ];
+
+     
+        let saveDate=localStorage.getItem('boardDate');
+        let todayCount=localStorage.getItem('todayCount');
+        const todayDate=getTodayDate();
+
+        if(saveDate!==todayDate){
+        todayCount=0;
+        localStorage.setItem('todayCount',0)
+        localStorage.setItem('boardDate',todayDate);
+        }else{
+            todayCount=todayCount===null?0:Number(todayCount);
+        }
+
+        const countSpan = document.getElementById('countDisplay');
+        const completeBtn = document.getElementById('completeBtn');
+        const forgiveBtn = document.getElementById('forgiveBtn');
+        const btn = document.getElementById('actionBtn');
+        const card = document.getElementById('actionCard');
+
+        countSpan.innerText=todayCount;
+
+        btn.addEventListener('click', () => {
+            const randomIndex = Math.floor(Math.random() * actions.length);
+            card.innerText = actions[randomIndex];
+        });
+
+         completeBtn.addEventListener('click', () => {
+         todayCount++;
+         countSpan.innerText = todayCount;
+         localStorage.setItem('todayCount',todayCount);
+         localStorage.setItem('boardDate',getTodayDate());
+         alert('✨ 你真棒！又多了一次微小行动。');
+    });
+
+
+    forgiveBtn.addEventListener('click', () => {
+
+    alert('🌸 没关系，今天累了就休息。你随时可以重新开始。');
+     });
+
+
+    //每日三件事模块
+    function loadThreeThings(){
+        const today=getTodayDate();
+        const key=`threeThings_${today}`;
+        const data=localStorage.getItem(key);
+        if(data){
+            return JSON.parse(data);
+        }else{
+            return {things:['','',''],checks:[false,false,false],forgiven:false};
+        }
+    }
+
+    function saveThreeThingsBtn(things,checks,forgiven=false){
+        const today=getTodayDate();
+        const key=`threeThings_${today}`;
+        const data={things,checks,forgiven};
+        localStorage.setItem(key,JSON.stringify(data));
+    }
+
+    function renderThreeThings(){
+        const data=loadThreeThings();
+        document.getElementById('thing1').value=data.things[0];
+        document.getElementById('thing2').value=data.things[1];
+        document.getElementById('thing3').value=data.things[2];
+        document.getElementById('check1').checked=data.checks[0];
+        document.getElementById('check2').checked=data.checks[1];
+        document.getElementById('check3').checked=data.checks[2];
+
+      const input=[document.getElementById('thing1'),document.getElementById('thing2'),document.getElementById('thing3')];
+     const checkboxes=[document.getElementById('check1'),document.getElementById('check2'),document.getElementById('check3')];
+     const saveBtn=document.getElementById('saveThreeThingsBtn');
+     const forgiveBtnThree=document.getElementById('forgiveThreeBtn');
+
+     if(data.forgiven){
+        input.forEach(inp=>inp.disabled=true);
+        checkboxes.forEach(chk=>chk.disabled=true);
+        saveBtn.disabled=true;
+        forgiveBtnThree.disabled=true;
+     } else{
+        input.forEach(inp=>inp.disabled=false);
+        checkboxes.forEach(chk=>chk.disabled=false);
+        saveBtn.disabled=false;
+        forgiveBtnThree.disabled=false;
+    
+     }
+
+    }
+
+
+   function saveCurrentThreeThings(){
+    const things=[
+        document.getElementById('thing1').value,
+         document.getElementById('thing2').value,
+          document.getElementById('thing3').value,
+    ];
+
+    const checks=[
+        document.getElementById('check1').checked,
+         document.getElementById('check2').checked,
+          document.getElementById('check3').checked,
+    ];
+
+      const data=loadThreeThings();
+      saveThreeThingsBtn(things,checks,data.forgiven);
+      alert('已保存今天的三件事!')
+
+   }
+
+
+     function forgiveThreeThings(){
+        const emptyData={things:['','',''],checks:[false,false,false],forgiven:true};
+        const today=getTodayDate();
+        localStorage.setItem(`threeThings_${today}`,JSON.stringify(emptyData));
+        renderThreeThings();
+        alert('🌸 没关系，今天不想做就不做。明天再开始吧。')
+     }
+
+     document.getElementById('saveThreeThingsBtn').addEventListener('click',saveCurrentThreeThings);
+     document.getElementById('forgiveThreeBtn').addEventListener('click',forgiveThreeThings);
+
+      // 页面加载时渲染三件事
+     renderThreeThings();
+
+
+     //tab切换
+     const actionModule=document.getElementById('actionModule');
+     const threeThingsModule=document.getElementById('threeThingsModule');
+      const tabActionBtn = document.getElementById('tabActionBtn');
+      const tabThreeBtn = document.getElementById('tabThreeBtn');
+
+     tabActionBtn.addEventListener('click', () => {
+            actionModule.style.display = 'block';
+            threeThingsModule.style.display = 'none';
+            tabActionBtn.style.backgroundColor = '#2c5f5f';
+            tabThreeBtn.style.backgroundColor = '#9e7b5c';
+        });
+
+        tabThreeBtn.addEventListener('click', () => {
+            actionModule.style.display = 'none';
+            threeThingsModule.style.display = 'block';
+            tabActionBtn.style.backgroundColor = '#9e7b5c';
+            tabThreeBtn.style.backgroundColor = '#2c5f5f';
+        });
+
+
+    </script>
+</body>
+</html>
